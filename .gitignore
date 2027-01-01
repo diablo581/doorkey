@@ -19,11 +19,7 @@ Net2Database.zip
 # real card numbers/credential values, never committed regardless of
 # where one ends up sitting in the tree.
 *.sql
-.claude/tmp/
-.claude/settings.local.json
 
-# Claude Code memory is personal and kept elsewhere.
-.claude/memory/
 
 # Generated per build by firmware-builder (private CA trust anchor); see ca_cert.h.example
 firmware/src/ca_cert.h
@@ -37,3 +33,6 @@ firmware/osdp_probe/.pio/
 
 # OrcaSlicer CLI status file, written to the folder a slice is run from
 result.json
+
+# Claude Code settings and memory are personal.
+.claude/
