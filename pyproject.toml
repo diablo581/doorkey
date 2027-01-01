@@ -1,0 +1,20 @@
+# Lint and test configuration for the Python services. Lint only, no formatter.
+#
+#   pip install -r backend/requirements-dev.txt
+#   ruff check .
+#   cd backend && python -m pytest            (also in pki/ and firmware-builder/)
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["webgui/vendor", "firmware", "data", "backups"]
+
+[tool.ruff.lint]
+# F: pyflakes (unused/undefined names). E9: syntax errors. B: likely bugs.
+select = ["F", "E9", "B"]
+ignore = [
+    "B008",  # FastAPI's Depends()/Header() in argument defaults is the framework's idiom
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+# Ranges, not exact versions: PACKAGES_AS_OF (docker-compose.yml) decides which release inside them is
+# used, and the monthly update moves it. The image build runs the tests.
+fastapi>=0.135,<1
+uvicorn[standard]>=0.40,<1
+pydantic>=2.9.2,<3
+# Goes with the platform release in the Dockerfile.
+platformio==6.2.0
+esptool>=5,<6
+cryptography>=49

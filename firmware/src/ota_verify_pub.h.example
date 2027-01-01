@@ -1,0 +1,20 @@
+#pragma once
+
+// Reference only. firmware-builder writes ota_verify_pub.h itself from
+// its own OTA-signing keypair on every build, so nothing copies this file. ota_verify_pub.h is gitignored.
+//
+// Get the real value from the running stack:
+//   cat data/firmware-signing/signing_pub.pem
+//
+// Paste it as OTA_VERIFY_PUBLIC_KEY_PEM below. Leave
+// OTA_VERIFY_PUBLIC_KEY_PEM_2 as an empty raw string unless a signing-key
+// rotation is in progress (Settings -> Firmware -> OTA signing key
+// -> Prepare rotation) - in which case also paste
+// data/firmware-signing/signing_pub_next.pem there.
+static const char* OTA_VERIFY_PUBLIC_KEY_PEM = R"EOF(
+-----BEGIN PUBLIC KEY-----
+PASTE THE OTA-SIGNING PUBLIC KEY HERE
+-----END PUBLIC KEY-----
+)EOF";
+static const char* OTA_VERIFY_PUBLIC_KEY_PEM_2 = R"EOF(
+)EOF";

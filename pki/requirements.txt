@@ -1,0 +1,3 @@
+# Ranges, not exact versions: PACKAGES_AS_OF (docker-compose.yml) decides which release inside them is
+# used, and the monthly update moves it. The image build runs the tests.
+cryptography>=49

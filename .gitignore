@@ -1,0 +1,39 @@
+.env
+firmware/src/config.h
+firmware/.pio/
+# Build outputs: the images have the WiFi password and provisioning key baked in
+webgui/firmware/*.bin
+webgui/firmware/*.building
+webgui/firmware/*.tmp
+__pycache__/
+/data/
+/backups/
+
+# Legacy Net2 SQL Server export - real staff/student PII, never committed
+Net2Database.zip
+*.bak
+/net2-extract/
+
+# Ad-hoc pre-migration pg_dump backups (e.g. "back up before this ALTER
+# TABLE" ones taken by hand outside the automated /backups/ service) -
+# real card numbers/credential values, never committed regardless of
+# where one ends up sitting in the tree.
+*.sql
+.claude/tmp/
+.claude/settings.local.json
+
+# Claude Code memory is personal and kept elsewhere.
+.claude/memory/
+
+# Generated per build by firmware-builder (private CA trust anchor); see ca_cert.h.example
+firmware/src/ca_cert.h
+# Generated per build by firmware-builder (OTA-signing public key); see ota_verify_pub.h.example
+firmware/src/ota_verify_pub.h
+.pytest_cache/
+
+# OSDP bench probe build output
+firmware/osdp_probe/.pio/
+.ruff_cache/
+
+# OrcaSlicer CLI status file, written to the folder a slice is run from
+result.json

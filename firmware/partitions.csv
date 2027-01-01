@@ -1,0 +1,24 @@
+# Custom 4MB partition table - see CLAUDE.md's "Flash headroom" section.
+#
+# Replaces PlatformIO's default esp32dev table (1.25MB app slots) once the
+# core 3.x migration pushed flash usage to 87.7-87.9%, leaving too little
+# room for future features. Keeps dual OTA (two app slots, so the existing
+# OTA-with-self-rollback design in main.cpp needs no changes) and keeps
+# nvs/otadata at their stock offsets - only app0's size, app1's offset, and
+# the spiffs/coredump region actually change, so firmware-builder's esptool
+# merge_bin command (bootloader@0x1000, this table@0x8000, boot_app0@0xe000,
+# firmware@0x10000 - all four unaffected) need no changes either.
+#
+# NOT OTA-COMPATIBLE - this only takes effect via a full USB reflash
+# (esptool write_flash / the web installer's full-image option), since a
+# device's bootloader and partition table are burned in at USB-flash time
+# and never touched by an OTA update. An already-deployed controller on
+# the old table stays on it until it's physically reflashed.
+#
+# Name,     Type, SubType,  Offset,   Size,     Flags
+nvs,        data, nvs,      0x9000,   0x5000,
+otadata,    data, ota,      0xe000,   0x2000,
+app0,       app,  ota_0,    0x10000,  0x1A0000,
+app1,       app,  ota_1,    0x1B0000, 0x1A0000,
+spiffs,     data, spiffs,   0x350000, 0xA0000,
+coredump,   data, coredump, 0x3F0000, 0x10000,

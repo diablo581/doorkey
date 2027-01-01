@@ -1,0 +1,11 @@
+[Unit]
+Description=Monthly DoorKey container update, with rollback and an emailed report
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=3h
+# MAIL_TO, MAIL_FROM and SMTP_HOST
+EnvironmentFile=/etc/doorkey-update.env
+ExecStart=/usr/bin/python3 /usr/local/sbin/doorkey-update.py

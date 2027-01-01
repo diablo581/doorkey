@@ -1,0 +1,16 @@
+#pragma once
+
+// Reference only. firmware-builder writes ca_cert.h itself from the
+// stack's private CA on every build, so nothing copies this file.
+// ca_cert.h is gitignored.
+//
+// Get the real value from the running stack: Settings -> System & Security in the
+// web GUI ("Download CA certificate"), or
+//   curl -H "X-API-Key: $ADMIN_API_KEY" http://<backend>/api/admin/pki/ca.pem
+// Paste the whole PEM between the markers below. Two certificates here
+// (concatenated) is fine and means a CA rotation is in progress.
+static const char* ROOT_CA_PEM = R"EOF(
+-----BEGIN CERTIFICATE-----
+PASTE THE CA CERTIFICATE HERE
+-----END CERTIFICATE-----
+)EOF";

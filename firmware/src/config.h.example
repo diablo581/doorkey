@@ -1,0 +1,105 @@
+#pragma once
+
+// Copy this file to config.h and fill in. This is the SAME file for
+// every controller you build/flash — nothing here is per-device.
+// config.h is gitignored so you don't commit these to source control.
+
+// ---- Shared network/backend settings (same for every door) --------------
+
+#define WIFI_SSID       "YOUR_DISTRICT_WIFI_SSID"
+#define WIFI_PASSWORD   "YOUR_DISTRICT_WIFI_PASSWORD"
+
+// Both TLS (docs/security-and-tls.md). BACKEND_HOST is a hostname or
+// IP the server's certificate covers (the web GUI keeps it covered
+// automatically). Firmware trusts exactly the private CA in ca_cert.h -
+// see ca_cert.h.example. There is no MQTT username/password here: after a
+// controller is claimed it fetches its own login from the backend over
+// TLS, so the image holds no MQTT secret.
+#define BACKEND_HOST    "door.example.k12.state.us"   // device gateway (HTTPS, private-CA cert)
+#define BACKEND_PORT    8443
+
+#define MQTT_HOST       "door.example.k12.state.us"   // same host, Mosquitto's TLS listener
+#define MQTT_PORT       8883
+
+// Optional: your own NTP server (e.g. the district's), tried before the
+// public pool. Leave commented out to use only the public pool. If NTP is
+// unreachable the controller still works - it just can't timestamp events.
+// #define NTP_SERVER      "ntp.example.k12.state.us"
+
+// Optional: two-letter Wi-Fi country code (US, CA, GB, ...). Sets which
+// channels and how much transmit power the radio may use. Leave commented
+// out to keep the driver's conservative worldwide default.
+// #define WIFI_COUNTRY    "US"
+
+// Shared secret used ONLY for an unclaimed device to announce itself
+// and ask "has an admin claimed me yet?". It cannot fetch allow-lists,
+// trigger a relay, or read events — that requires the unique per-device
+// API key issued when you claim the device in the web GUI. Must match
+// PROVISION_KEY in the backend's .env.
+#define PROVISION_KEY   "REPLACE_WITH_SHARED_PROVISION_KEY"
+
+// ---- Hardware pins (same for every board of this model) ------------------
+//
+// For the production board, an ESP32-WROOM dual-relay module silkscreened
+// "ESP32_Relay_30A_X2_V1.1". Its pads are labeled only on the BACK; the
+// pin diagram in Settings -> Firmware shows them from the front.
+// The pins below are confirmed on a real unit. A similar-looking 10A board
+// has different ones: never trust another board's pinout.
+//
+// G12 (relay 1) is a boot-strapping pin, but it is a fixed trace on this
+// board. Accepted risk: see docs/hardware-and-pins.md.
+
+// Door 1 (right relay, G12) - every wire for this reader lands on JP1.
+#define WIEGAND_D0_PIN  26
+#define WIEGAND_D1_PIN  27
+
+// Door 2 (left relay, G13) - reserved, not used by the firmware yet.
+// Its reader goes on JP2 so each door's wiring stays on one header:
+//   D0 = G16, D1 = G17, green LED = G18, red LED = G19, door sensor = G23.
+// Spare JP2 pins are G2 and G4. Avoid G15 (strapping) and G0 (BOOT).
+// The onboard status LED stays on G5 (its own trace, not on D0/D1).
+
+// Relay output: the onboard relay 1, whose COM/NO/NC terminals are the dry
+// contact into the door power supply. Relay 2 (G13) is not used by the
+// firmware yet.
+// Check RELAY_ACTIVE_HIGH before wiring a new board model to a real door:
+// backwards, the door would rest unlocked.
+#define RELAY_PIN       12
+#define RELAY_ACTIVE_HIGH true
+
+// Reader LED control — only for readers with separate red/green LED
+// control wires (not all have this; skip these two defines entirely if
+// yours doesn't). Idle/locked shows solid red, a granted swipe or an
+// active hold-open shows solid green, a denied swipe blinks red twice.
+// READER_LED_ACTIVE_HIGH is for a reader that sinks current to light an
+// LED (active-low) instead of sourcing it — flip this if wired correctly
+// but the colors come out backwards/inverted, rather than re-wiring.
+// NOT YET HARDWARE-CONFIRMED (same discredited source as the old G16/
+// G17/G23 guesses above - see the pin-table comment at the top of this
+// file). Untested on the real board; re-verify with the reader actually
+// wired before trusting these.
+#define READER_LED_GREEN_PIN 32
+#define READER_LED_RED_PIN   33
+#define READER_LED_ACTIVE_HIGH true
+
+// Onboard LED - also the breathing "controller is up and online"
+// indicator (see main.cpp's updateStatusLed()), and blinked as physical
+// confirmation when a BOOT-hold clears this device's claim (see
+// checkBootHoldReset()). G23 (and before it, G16/G17) were wrong guesses
+// from the same discredited source - this board's status LED turned out
+// to be passively wired into the Wiegand D0/D1 circuit, not an
+// independent GPIO, confirmed by watching it glow when the reader lost
+// power and go dark the instant it was powered again - that test
+// toggles D0 and D1 together, so it only proves the LED is on one of
+// that pair; G4 was tried first and did nothing, G5 is what actually
+// works. The LED is on its own trace to G5, not on the reader's D0/D1
+// lines, so D0/D1 can be on any other pins. (They used to share G4/G5,
+// which is why they had to be moved off G5 to drive the LED from it.)
+#define LED_PIN         5
+
+// Version string this build reports and compares against what the
+// backend offers for OTA updates (see main.cpp's checkForOtaUpdate()).
+// The GUI-driven builder stamps a build timestamp here automatically;
+// for a manual build, bump this yourself on each change so devices you
+// flash by hand don't get confused with GUI-built versions.
+#define FIRMWARE_VERSION "manual-build"
